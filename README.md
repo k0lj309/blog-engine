@@ -1,6 +1,65 @@
 # blog-engine
 
-A small self-hosted blog: a static public site plus a CMS to write it with.
+**Your blog. Your server. Your Markdown.**
+
+A small, self-hosted blog engine: a fast static public site paired with a
+proper CMS to write it in — Markdown/MDX with live preview, drag-and-drop
+(and now paste-to-upload) images, and a one-click publish that builds and
+ships the whole site atomically. No SaaS, no vendor lock-in, no monthly bill
+for your own words.
+
+<p align="center">
+  <img src="docs/screenshots/site-home.png" alt="The public blog homepage in dark mode: avatar, bio, recent posts list, and a projects section" width="720">
+</p>
+
+## Why this exists
+
+Most blogging options are a bad trade: static site generators are fast and
+free but painful to write in (a terminal and a git push for a typo fix),
+while hosted CMSes are pleasant to write in but hand your content — and your
+uptime — to someone else's server and someone else's pricing page.
+
+blog-engine picks both halves of that trade instead of one. The public site
+is a plain static export — no database query, no server, no cold start on
+the reader's end, just files nginx can serve all day on a $5 VPS. Writing,
+meanwhile, happens in a real CMS with a code editor, live preview, and media
+management, running privately behind your own SSH tunnel or VPN — never
+exposed to the internet at all. Hit **Publish** and it rebuilds the static
+site and swaps it in atomically, in place, with one-click rollback if a post
+breaks something.
+
+It's the engine behind [k0lj4n.com](https://k0lj4n.com) — built to write on,
+not just to look at.
+
+## What you get
+
+- **Write in Markdown/MDX** with a CodeMirror editor, syntax highlighting,
+  and a live-rendered preview pane side by side.
+- **Paste-to-upload images** — copy an image, paste it straight into the
+  post body. A placeholder appears immediately, the upload happens in the
+  background, and it's swapped for the real image tag the moment it lands.
+- **Custom MDX components** — callouts, code pipelines, flag boxes, MITRE
+  ATT&CK technique tags, threat-level badges — built in and ready to drop
+  into a post from the toolbar.
+- **Projects page, tags, categories, dark/light theme** — the pieces an
+  actual blog needs, not just a Markdown-to-HTML pipe.
+- **Publish is one button.** It builds `apps/site`, versions the output, and
+  atomically swaps the live symlink — the old build stays on disk for
+  instant rollback if something's wrong.
+- **Runs anywhere Docker does.** One `docker compose up`, and you're serving
+  your own blog from your own box.
+
+<p align="center">
+  <img src="docs/screenshots/admin-editor.png" alt="The admin post editor: a Markdown post being written on the left with a live-rendered preview on the right, including an image just pasted into the body" width="720">
+</p>
+
+<p align="center"><em>Paste an image into the editor — it uploads itself and shows up in the preview, no dialogs.</em></p>
+
+<p align="center">
+  <img src="docs/screenshots/site-post.png" alt="A published blog post rendered on the public site, with a table of contents sidebar and tags" width="720">
+</p>
+
+## How it's built
 
 - **apps/site** — the public blog. A Next.js static export (`output: "export"`)
   built fresh on every publish; ships no server of its own.
