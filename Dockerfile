@@ -8,8 +8,11 @@ WORKDIR /app
 # better-sqlite3 and @node-rs/argon2 fall back to a source build when no
 # prebuilt binary matches the platform, so keep the toolchain around. sqlite3
 # is the CLI used for consistent hot backups of data/blog.db (see README).
+# fontconfig + liberation (metric-compatible with the Helvetica/Arial stack
+# generate-og.mjs asks for) so sharp/librsvg can actually render OG-image text
+# instead of silently emitting empty glyphs.
 RUN apt-get update \
-  && apt-get install -y --no-install-recommends python3 make g++ sqlite3 \
+  && apt-get install -y --no-install-recommends python3 make g++ sqlite3 fontconfig fonts-liberation \
   && rm -rf /var/lib/apt/lists/*
 
 COPY package.json package-lock.json ./

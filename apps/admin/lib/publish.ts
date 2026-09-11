@@ -18,6 +18,24 @@ const MAX_LOG_CHARS = 200_000;
 export const BUILD_DIR_RE = /^\d{8}-\d{6}-\d{3}$/;
 
 /**
+ * fs.cpSync's recursive copy uses a fast-path syscall (copy_file_range on
+ * Linux) that some bind-mount filesystems reject with EACCES instead of the
+ * ENOSYS/EXDEV Node falls back on — notably Docker Desktop's virtiofs on
+ * macOS. Per-file copyFileSync doesn't take that fast path, so walk the tree
+ * ourselves instead of trusting cpSync's directory handling.
+ */
+function copyDirSync(src: string, dest: string) {
+  fs.mkdirSync(dest, { recursive: true });
+  for (const entry of fs.readdirSync(src, { withFileTypes: true })) {
+    const from = path.join(src, entry.name);
+    const to = path.join(dest, entry.name);
+    if (entry.isDirectory()) copyDirSync(from, to);
+    else if (entry.isSymbolicLink()) fs.symlinkSync(fs.readlinkSync(from), to);
+    else fs.copyFileSync(from, to);
+  }
+}
+
+/**
  * A process restart kills any build in flight, but its row would still say
  * "running" and hold the lock forever. Nothing can be running when this
  * process has not started it, so fail those rows once per process.
@@ -184,10 +202,10 @@ async function runPublish(buildId: number, log: BuildLog) {
 
     log.line("Copying output…");
     fs.mkdirSync(paths.builds, { recursive: true });
-    fs.cpSync(path.join(paths.site, "out"), target, { recursive: true });
+    copyDirSync(path.join(paths.site, "out"), target);
     // Placeholder page apps/site renders when there are no posts yet.
     if (postCount === 0) fs.rmSync(path.join(target, "blog", "__empty"), { recursive: true, force: true });
-    if (fs.existsSync(paths.media)) fs.cpSync(paths.media, path.join(target, "media"), { recursive: true });
+    if (fs.existsSync(paths.media)) copyDirSync(paths.media, path.join(target, "media"));
 
     log.line("Rendering share card…");
     await run(process.execPath, ["scripts/generate-og.mjs"], paths.site, { ...env, OG_OUT: path.join(target, "og.png") }, log);
@@ -198,7 +216,13 @@ async function runPublish(buildId: number, log: BuildLog) {
     finish(buildId, log, "success", dirName);
   } catch (err) {
     log.line(`FAILED: ${err instanceof Error ? err.message : String(err)}`);
-    fs.rmSync(target, { recursive: true, force: true });
+    // Best-effort: a stray build row stuck on "running" is worse than a
+    // leftover partial directory, so a cleanup failure must not stop finish().
+    try {
+      fs.rmSync(target, { recursive: true, force: true });
+    } catch (cleanupErr) {
+      log.line(`Could not remove partial build directory: ${cleanupErr instanceof Error ? cleanupErr.message : String(cleanupErr)}`);
+    }
     finish(buildId, log, "failed", null);
   }
 }
