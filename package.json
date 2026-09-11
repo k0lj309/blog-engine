@@ -1,0 +1,14 @@
+{
+  "name": "blog-engine",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w apps/site",
+    "dev:admin": "npm run dev -w apps/admin",
+    "build": "npm run build -w apps/site && npm run build -w apps/admin",
+    "lint": "npm run lint --workspaces --if-present"
+  }
+}

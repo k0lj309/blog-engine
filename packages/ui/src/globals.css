@@ -1,0 +1,497 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  /* Light — neutral zinc palette */
+  --bg: #ffffff;
+  --bg-card: #fafafa;
+  --bg-hover: #f4f4f5;
+  --border: #e4e4e7;
+  --border-accent: #d4d4d8;
+  --code-bg: #f4f4f5;
+  --code-text: #18181b;
+  --green: #16a34a;
+  --green-dim: #15803d;
+  --cyan: #2563eb;
+  --red: #dc2626;
+  --orange: #dc2626;
+  --yellow: #ca8a04;
+  --text: #18181b;
+  --text-dim: #52525b;
+  --text-muted: #71717a;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  /* Dark — Gruvbox-style warm palette */
+  --bg: #282828;
+  --bg-card: #32302f;
+  --bg-hover: #3c3836;
+  --border: #3c3836;
+  --border-accent: #504945;
+  --code-bg: #1d2021;
+  --code-text: #ebdbb2;
+  --green: #b8bb26;
+  --green-dim: #98971a;
+  --cyan: #83a598;
+  --red: #fb4934;
+  --orange: #fb4934;
+  --yellow: #fabd2f;
+  --text: #ebdbb2;
+  --text-dim: #d5c4a1;
+  --text-muted: #b3a58f;
+}
+
+@theme inline {
+  --color-background: var(--bg);
+  --color-foreground: var(--text);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  line-height: 1.6;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border-accent); border-radius: 4px; }
+
+/* Selection */
+::selection {
+  background: var(--text);
+  color: var(--bg);
+}
+
+/* Default links — quiet, underlined on hover */
+a {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+/* Blog prose */
+.prose {
+  color: var(--text);
+  max-width: 68ch;
+  font-size: 1.0625rem;
+  line-height: 1.75;
+}
+.prose h1, .prose h2, .prose h3, .prose h4 {
+  color: var(--text);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  margin-top: 2em;
+  margin-bottom: 0.6em;
+  line-height: 1.3;
+}
+.prose h1 { font-size: 1.85rem; }
+.prose h2 {
+  font-size: 1.4rem;
+  padding-top: 0.3em;
+}
+.prose h3 { font-size: 1.15rem; }
+.prose h4 { font-size: 1rem; }
+.prose p {
+  margin-bottom: 1.15em;
+  color: var(--text);
+}
+.prose a {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--border-accent);
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  transition: text-decoration-color 0.15s ease;
+}
+.prose a:hover {
+  text-decoration-color: var(--text);
+}
+.prose code {
+  background: var(--code-bg);
+  color: var(--text);
+  padding: 0.12em 0.4em;
+  border-radius: 4px;
+  font-size: 0.875em;
+  font-family: var(--font-geist-mono), monospace;
+}
+.prose pre {
+  background: var(--code-bg);
+  color: var(--code-text);
+  padding: 1.1em 1.25em;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 1.5em 0;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  border: 1px solid var(--border);
+}
+.prose pre code {
+  background: none;
+  padding: 0;
+  color: inherit;
+  font-size: inherit;
+  border-radius: 0;
+}
+/* Syntax highlighting (rehype-pretty-code / Shiki). Each token carries both
+   theme colours as variables; data-theme picks which one shows. */
+.prose [data-rehype-pretty-code-figure] {
+  margin: 1.5em 0;
+}
+.prose [data-rehype-pretty-code-figure] pre {
+  margin: 0;
+}
+.prose pre code span {
+  color: var(--shiki-light);
+}
+[data-theme="dark"] .prose pre code span {
+  color: var(--shiki-dark);
+}
+.prose pre code [data-line] {
+  display: inline-block;
+  min-width: 100%;
+}
+/* <Pipeline> / <Step> (components/MDXComponents.tsx): numbered stations on a
+   vertical rail. The rail is each step's left border; the marker sits on it. */
+.pipeline-wrap {
+  margin: 1.75em 0;
+}
+.prose .pipeline-label {
+  margin: 0 0 0.75em;
+  color: var(--text-muted);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.prose .pipeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  counter-reset: pipeline-step;
+}
+.prose .pipeline-step {
+  position: relative;
+  margin: 0 0 0 0.9rem;
+  padding: 0 0 1.25em 1.6rem;
+  border-left: 1px solid var(--border-accent);
+  counter-increment: pipeline-step;
+}
+.prose .pipeline-step:last-child {
+  border-left-color: transparent;
+  padding-bottom: 0;
+}
+.prose .pipeline-step::before {
+  content: counter(pipeline-step, decimal-leading-zero);
+  position: absolute;
+  left: -0.9rem;
+  top: -0.1rem;
+  width: 1.8rem;
+  height: 1.8rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 1px solid var(--border-accent);
+  color: var(--text-dim);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.68rem;
+}
+.prose .pipeline-step:last-child::before {
+  border-color: var(--orange);
+  color: var(--orange);
+}
+.prose .pipeline-parallel .pipeline-step {
+  border-left-style: dashed;
+}
+.prose .pipeline-parallel .pipeline-step::before {
+  content: "•";
+  border-style: dashed;
+  color: var(--text-muted);
+}
+.prose .pipeline-parallel .pipeline-step:last-child::before {
+  border-color: var(--border-accent);
+  color: var(--text-muted);
+}
+.prose .pipeline-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.6rem;
+  min-height: 1.6rem;
+}
+.prose .pipeline-title {
+  color: var(--text);
+  font-weight: 600;
+}
+.prose .pipeline-tool {
+  padding: 0.05em 0.45em;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--code-bg);
+  color: var(--text-muted);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.72rem;
+}
+.prose .pipeline-body {
+  margin-top: 0.2em;
+  color: var(--text-dim);
+  font-size: 0.925rem;
+  line-height: 1.6;
+}
+.prose blockquote {
+  border-left: 3px solid var(--border-accent);
+  padding-left: 1em;
+  color: var(--text-dim);
+  margin: 1.5em 0;
+  font-style: normal;
+}
+.prose ul, .prose ol {
+  padding-left: 1.5em;
+  margin-bottom: 1.15em;
+}
+.prose li { margin-bottom: 0.3em; }
+.prose strong { color: var(--text); font-weight: 700; }
+.prose em { color: var(--text); font-style: italic; }
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.5em 0;
+  font-size: 0.92rem;
+}
+.prose th {
+  background: var(--bg-hover);
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 0.55em 0.85em;
+  text-align: left;
+  font-weight: 600;
+}
+.prose td {
+  border: 1px solid var(--border);
+  padding: 0.55em 0.85em;
+  color: var(--text);
+}
+.prose hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 2em 0;
+}
+.prose img {
+  max-width: 100%;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+}
+
+@media (max-width: 640px) {
+  .prose table {
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/* Navbar */
+.navbar-bg {
+  background: rgba(250, 250, 250, 0.85);
+}
+[data-theme="dark"] .navbar-bg {
+  background: rgba(50, 48, 47, 0.9);
+}
+
+/* Home — post list rows */
+.post-list { display: flex; flex-direction: column; }
+.post-row {
+  display: grid;
+  grid-template-columns: 120px 1fr auto;
+  gap: 1.1rem;
+  align-items: baseline;
+  padding: 0.95rem 0.6rem;
+  margin: 0 -0.6rem;
+  border-bottom: 1px solid var(--border);
+  color: inherit;
+  border-radius: 4px;
+  transition: background 0.12s ease;
+}
+.post-row:hover { background: var(--bg-hover); border-bottom-color: transparent; }
+.post-row-date {
+  color: var(--text-muted);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.78rem;
+  letter-spacing: -0.01em;
+}
+.post-row-title { color: var(--text); font-size: 0.95rem; }
+.post-row-cat {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-family: var(--font-geist-mono), monospace;
+  color: var(--text-muted);
+  margin-right: 0.55rem;
+}
+.post-row-arrow {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  transition: transform 0.15s ease;
+}
+.post-row:hover .post-row-arrow { transform: translateX(3px); }
+
+@media (max-width: 640px) {
+  .post-row {
+    grid-template-columns: 1fr;
+    gap: 0.2rem;
+  }
+  .post-row-date { order: -1; font-size: 0.72rem; }
+  .post-row-arrow { display: none; }
+}
+
+/* Blog index row */
+.blog-post-row {
+  display: grid;
+  grid-template-columns: 100px 1fr auto;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.95rem 0.75rem;
+  margin: 0 -0.75rem;
+  border-bottom: 1px solid var(--border);
+  border-radius: 4px;
+  color: inherit;
+  transition: background 0.15s ease;
+}
+.blog-post-row:hover {
+  background: var(--bg-hover);
+  border-bottom-color: transparent;
+}
+.blog-post-row .post-date { display: block; }
+.blog-post-row .post-arrow { display: block; transition: transform 0.15s ease; }
+.blog-post-row:hover .post-arrow { transform: translateX(3px); }
+
+@media (max-width: 640px) {
+  .nav-desktop { display: none; }
+  .nav-mobile { display: flex; }
+
+  .blog-post-row {
+    grid-template-columns: 1fr;
+    gap: 0.3rem;
+  }
+  .blog-post-row .post-date { display: none; }
+  .blog-post-row .post-arrow { display: none; }
+}
+
+/* Heading anchor links */
+.heading-anchor {
+  color: inherit;
+  text-decoration: none;
+}
+.heading-hash {
+  color: var(--text-muted);
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  font-weight: 400;
+}
+.prose h2:hover .heading-hash,
+.prose h3:hover .heading-hash,
+.prose h4:hover .heading-hash {
+  opacity: 1;
+}
+
+/* Skip link — visible only when focused */
+.skip-link {
+  position: absolute;
+  left: 0.5rem;
+  top: -3rem;
+  z-index: 100;
+  background: var(--bg-card);
+  border: 1px solid var(--border-accent);
+  border-radius: 4px;
+  padding: 0.5rem 0.9rem;
+  font-size: 0.85rem;
+  color: var(--text);
+  transition: top 0.15s ease;
+}
+.skip-link:focus-visible { top: 0.5rem; }
+
+/* Section headers (home page) */
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--border);
+}
+.section-header h2 {
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+.section-header a {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+.section-header a:hover { color: var(--text); }
+
+/* Pills — tags, project status */
+.tag-pill,
+.status-pill {
+  font-size: 0.72rem;
+  font-family: var(--font-geist-mono), monospace;
+  border-radius: 4px;
+  padding: 0.15rem 0.55rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border-accent);
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+.status-pill {
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+  border-color: currentColor;
+  color: var(--status-color, var(--text-dim));
+  padding: 0.1rem 0.5rem;
+}

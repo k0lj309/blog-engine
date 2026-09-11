@@ -1,0 +1,17 @@
+{
+  "name": "Sm0k",
+  "title": "Sm0k | CTI Analyst & Engineer",
+  "role": "CTI Analyst & Engineer",
+  "description": "Cyber Threat Intelligence analyst and engineer. CTF writeups, threat analysis, and project builds.",
+  "bio": "CTI analyst and engineer. I document threat analysis, CTF writeups, and the tools I build along the way. Mostly long-form notes, occasionally code.",
+  "blogDescription": "Threat analysis, CTF writeups, and project notes.",
+  "keywords": ["CTI", "Cyber Threat Intelligence", "CTF", "security"],
+  "url": "https://k0lj4n.com",
+  "locale": "en_US",
+  "avatar": "/images/avatar.jpg",
+  "accent": { "light": "#dc2626", "dark": "#fb4934" },
+  "socials": {
+    "github": "https://github.com/k0lj309",
+    "mastodon": "https://infosec.exchange/@K0lj"
+  }
+}

@@ -1,0 +1,69 @@
+"use client";
+
+import { useActionState } from "react";
+import type { SiteSettings } from "@/lib/settings";
+import { useFormSubmit } from "@/components/useFormSubmit";
+import { updateSettings, type SettingsState } from "./actions";
+
+function Field({ label, name, value, ...rest }: { label: string; name: string; value: string } & React.InputHTMLAttributes<HTMLInputElement>) {
+  return (
+    <label className="field">
+      <span>{label}</span>
+      <input name={name} defaultValue={value} {...rest} />
+    </label>
+  );
+}
+
+export default function SettingsForm({ settings, media }: { settings: SiteSettings; media: { filename: string; alt: string }[] }) {
+  const [state, action, pending] = useActionState<SettingsState, FormData>(updateSettings, {});
+  const onSubmit = useFormSubmit(action);
+  const avatar = settings.avatar.replace(/^\/media\//, "");
+
+  return (
+    <form onSubmit={onSubmit} style={{ maxWidth: 760 }}>
+      {state.error && <p className="error" role="alert">{state.error}</p>}
+      {!state.error && state.saved && <p className="notice">Saved. Publish to apply the changes to the live site.</p>}
+
+      <h2>Identity</h2>
+      <div className="row">
+        <Field label="Name" name="name" value={settings.name} required maxLength={80} />
+        <Field label="Role" name="role" value={settings.role} maxLength={150} />
+      </div>
+      <Field label="Site title (browser tab, share cards)" name="title" value={settings.title} maxLength={150} />
+      <Field label="Meta description" name="description" value={settings.description} maxLength={500} />
+      <label className="field">
+        <span>Bio (home page)</span>
+        <textarea name="bio" defaultValue={settings.bio} maxLength={2000} />
+      </label>
+      <Field label="Blog page subtitle" name="blogDescription" value={settings.blogDescription} maxLength={300} />
+      <Field label="Keywords (comma-separated; the first three appear on the share card)" name="keywords" value={settings.keywords.join(", ")} />
+      <label className="field">
+        <span>Avatar</span>
+        <select name="avatar" defaultValue={media.some((m) => m.filename === avatar) ? avatar : ""}>
+          <option value="">None</option>
+          {media.map((m) => (
+            <option key={m.filename} value={m.filename}>{m.alt || m.filename}</option>
+          ))}
+        </select>
+      </label>
+
+      <h2>Site</h2>
+      <div className="row">
+        <Field label="Public URL" name="url" value={settings.url} type="url" required />
+        <Field label="Locale" name="locale" value={settings.locale} required pattern="[a-z]{2}(_[A-Z]{2})?" />
+      </div>
+      <div className="row">
+        <Field label="Accent colour (light)" name="accentLight" value={settings.accent.light} type="color" />
+        <Field label="Accent colour (dark)" name="accentDark" value={settings.accent.dark} type="color" />
+      </div>
+
+      <h2>Social links</h2>
+      <div className="row">
+        <Field label="GitHub" name="github" value={settings.socials.github ?? ""} type="url" />
+        <Field label="Mastodon" name="mastodon" value={settings.socials.mastodon ?? ""} type="url" />
+      </div>
+
+      <button className="btn btn-primary" disabled={pending}>{pending ? "Saving…" : "Save settings"}</button>
+    </form>
+  );
+}

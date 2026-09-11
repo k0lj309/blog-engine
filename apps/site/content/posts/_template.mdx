@@ -1,0 +1,138 @@
+---
+title: "Post Title Here"
+date: "2026-05-17"
+description: "Short summary that appears in the blog list and OG tags. Keep it to one sentence."
+category: "analysis"
+tags: ["tag1", "tag2", "tag3"]
+---
+
+> Optional pull quote / TL;DR at the top. One or two sentences explaining why this post exists.
+
+---
+
+## First Section
+
+Normal markdown works everywhere. Paragraphs, **bold**, *italic*, `inline code`, [links](https://example.com), lists, etc.
+
+- Bullet point one
+- Bullet point two
+- Bullet point three
+
+1. Numbered list
+2. Also fine
+3. Etc.
+
+---
+
+## Images
+
+There are two ways to add images. Drop the file into `public/images/posts/` first.
+
+**Option 1 — `<PostImage>` component (preferred):** caption + border + lazy-load via Next.js Image.
+
+<PostImage
+  src="/images/posts/example-screenshot.png"
+  alt="Description of what the image shows"
+  caption="Optional caption text below the image"
+/>
+
+**Option 2 — plain markdown:** simpler, no caption, no border.
+
+![Description of the image](/images/posts/example-screenshot.png)
+
+For GIFs, drop them into `public/images/posts/gifs/` and reference the same way:
+
+<PostImage src="/images/posts/gifs/demo.gif" alt="Demo of the workflow running" />
+
+---
+
+## Code Blocks
+
+Triple-backtick fenced code blocks render with a copy button:
+
+```python
+def hello(name: str) -> str:
+    return f"hello, {name}"
+```
+
+```bash
+curl -s https://example.com/api | jq '.data'
+```
+
+For terminal output specifically you can also use the `<Cmd>` component:
+
+<Cmd>$ nmap -sV -p- 10.10.10.5</Cmd>
+
+---
+
+## Callouts
+
+Six callout types — pick the one that matches the tone:
+
+<Callout type="info" title="Info">
+General information or context the reader should know.
+</Callout>
+
+<Callout type="tip" title="Tip">
+Hint or quick win. Friendly tone.
+</Callout>
+
+<Callout type="success" title="It worked">
+Confirmation or result.
+</Callout>
+
+<Callout type="warning" title="Heads up">
+Something that bites if you skip it.
+</Callout>
+
+<Callout type="danger" title="Do not do this">
+Destructive or actively wrong action.
+</Callout>
+
+<Callout type="flag" title="Flag found">
+For CTF moments. Pairs with `<FlagBox />`.
+</Callout>
+
+---
+
+## CTF-Specific Components
+
+<FlagBox flag="HTB{example_flag_here}" />
+
+<Technique id="T1059" name="Command and Scripting Interpreter" />
+
+<ThreatLevel level="high" />
+
+(`level` accepts `critical | high | medium | low`.)
+
+---
+
+## Headings & TOC
+
+`##` and `###` headings get auto-generated anchor links and appear in the right-hand table of contents — but **only if there are 2 or more `##`/`###` headings in the post**. Below one heading, the TOC is hidden.
+
+### Subsection
+
+Subsection content. Anchor link gets a `#` on hover.
+
+---
+
+## Frontmatter Reference
+
+| Field | Required | Notes |
+|-------|----------|-------|
+| `title` | yes | Shown in browser tab + post header |
+| `date` | yes | `YYYY-MM-DD` — used for sorting |
+| `description` | yes | Subtitle on the post, summary in blog list |
+| `category` | yes | One of: `ctf`, `analysis`, `project`, `misc` |
+| `tags` | yes | Array of strings, e.g. `["nmap", "linux"]` |
+
+---
+
+## Notes
+
+- Reading time is auto-calculated from word count — no field needed.
+- File extension can be `.md` or `.mdx`. Use `.mdx` if you want the components above; plain markdown is fine without them.
+- Filename becomes the URL slug: `my-post.mdx` → `/blog/my-post/`.
+- Files starting with `_` are ignored (this template won't show up in the blog list).
+- To publish: rename this file from `_template.mdx` to something like `my-new-post.mdx`.
