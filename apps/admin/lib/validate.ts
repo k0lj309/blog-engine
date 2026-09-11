@@ -26,6 +26,12 @@ export function url(value: string): string | null {
   }
 }
 
+/** A plausible email address or empty; not exhaustive RFC 5322, just a sanity check. */
+export function email(value: string): string | null {
+  if (!value) return "";
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) ? value : null;
+}
+
 export function slugify(text: string): string {
   return text
     .toLowerCase()

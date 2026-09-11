@@ -62,6 +62,14 @@ export default function SettingsForm({ settings, media }: { settings: SiteSettin
         <Field label="GitHub" name="github" value={settings.socials.github ?? ""} type="url" />
         <Field label="Mastodon" name="mastodon" value={settings.socials.mastodon ?? ""} type="url" />
       </div>
+      <div className="row">
+        <Field label="LinkedIn" name="linkedin" value={settings.socials.linkedin ?? ""} type="url" />
+        <Field label="X / Twitter" name="x" value={settings.socials.x ?? ""} type="url" />
+      </div>
+      <div className="row">
+        <Field label="Bluesky" name="bluesky" value={settings.socials.bluesky ?? ""} type="url" />
+        <Field label="Contact email" name="email" value={settings.socials.email ?? ""} type="email" />
+      </div>
 
       <button className="btn btn-primary" disabled={pending}>{pending ? "Saving…" : "Save settings"}</button>
     </form>
