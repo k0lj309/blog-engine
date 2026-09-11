@@ -9,6 +9,18 @@ export type MarkdownEditorHandle = {
   insert: (text: string) => void;
 };
 
+export type ImageUploadResult = { filename: string } | { error: string };
+
+let pasteCounter = 0;
+
+/** Finds `placeholder` in the current doc and replaces it, wherever the cursor has moved since. */
+function replacePlaceholder(view: EditorView, placeholder: string, replacement: string) {
+  const doc = view.state.doc.toString();
+  const at = doc.indexOf(placeholder);
+  if (at === -1) return;
+  view.dispatch({ changes: { from: at, to: at + placeholder.length, insert: replacement } });
+}
+
 const theme = EditorView.theme({
   "&": { fontSize: "0.85rem", height: "100%", background: "var(--bg)", color: "var(--text)" },
   ".cm-scroller": { fontFamily: "var(--font-geist-mono), monospace", lineHeight: "1.6" },
@@ -18,15 +30,26 @@ const theme = EditorView.theme({
   "&.cm-focused": { outline: "none" },
 });
 
-const MarkdownEditor = forwardRef<MarkdownEditorHandle, { initial: string; onChange: (value: string) => void }>(
-  function MarkdownEditor({ initial, onChange }, ref) {
+type Props = {
+  initial: string;
+  onChange: (value: string) => void;
+  onImageUpload?: (file: File) => Promise<ImageUploadResult>;
+};
+
+const MarkdownEditor = forwardRef<MarkdownEditorHandle, Props>(
+  function MarkdownEditor({ initial, onChange, onImageUpload }, ref) {
     const host = useRef<HTMLDivElement>(null);
     const view = useRef<EditorView | null>(null);
     const onChangeRef = useRef(onChange);
+    const onImageUploadRef = useRef(onImageUpload);
 
     useEffect(() => {
       onChangeRef.current = onChange;
     }, [onChange]);
+
+    useEffect(() => {
+      onImageUploadRef.current = onImageUpload;
+    }, [onImageUpload]);
 
     useEffect(() => {
       const v = new EditorView({
@@ -39,6 +62,32 @@ const MarkdownEditor = forwardRef<MarkdownEditorHandle, { initial: string; onCha
           EditorView.lineWrapping,
           EditorView.updateListener.of((u) => {
             if (u.docChanged) onChangeRef.current(u.state.doc.toString());
+          }),
+          EditorView.domEventHandlers({
+            paste(event, editorView) {
+              const upload = onImageUploadRef.current;
+              const file = Array.from(event.clipboardData?.items ?? [])
+                .find((item) => item.type.startsWith("image/"))
+                ?.getAsFile();
+              if (!upload || !file) return false;
+              event.preventDefault();
+
+              const token = `pasting-image-${++pasteCounter}`;
+              const placeholder = `![Uploading…](${token})`;
+              const { from, to } = editorView.state.selection.main;
+              editorView.dispatch({ changes: { from, to, insert: placeholder }, selection: { anchor: from + placeholder.length } });
+
+              upload(file).then((result) => {
+                replacePlaceholder(
+                  editorView,
+                  placeholder,
+                  "filename" in result
+                    ? `\n<PostImage src="/media/${result.filename}" alt="" />\n`
+                    : `<!-- image upload failed: ${result.error} -->`,
+                );
+              });
+              return true;
+            },
           }),
         ],
       });

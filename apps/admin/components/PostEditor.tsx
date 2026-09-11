@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useRef, useState, useTransition } from "react";
 import type { Post } from "@/lib/db/schema";
 import { deletePost, renderPreview, savePost, type PreviewResult, type SaveState } from "@/app/(admin)/posts/actions";
+import { uploadPastedImage } from "@/app/(admin)/media/actions";
 import { useFormSubmit } from "./useFormSubmit";
 import MarkdownEditor, { type MarkdownEditorHandle } from "./MarkdownEditor";
 
@@ -149,6 +150,7 @@ export default function PostEditor({ post, media }: { post: Post; media: { filen
             setBody(v);
             setEditedAt(Date.now());
           }}
+          onImageUpload={uploadPastedImage}
         />
         <div style={{ overflow: "auto", border: "1px solid var(--border)", borderRadius: "6px", padding: "1.5rem" }}>
           {preview.error ? (

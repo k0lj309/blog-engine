@@ -29,6 +29,21 @@ export async function uploadMedia(_prev: UploadState, form: FormData): Promise<U
   return { uploaded, error: errors.length ? errors.join(" ") : undefined };
 }
 
+export type PastedImage = { filename: string } | { error: string };
+
+/** Used by the post editor's paste-to-upload; a single file, no alt text yet. */
+export async function uploadPastedImage(file: File): Promise<PastedImage> {
+  await requireUser();
+  try {
+    const stored = await storeUpload(file);
+    getDb().insert(schema.media).values({ ...stored, alt: "" }).run();
+    revalidatePath("/media");
+    return { filename: stored.filename };
+  } catch (err) {
+    return { error: err instanceof Error ? err.message : "upload failed" };
+  }
+}
+
 export async function updateAlt(id: number, form: FormData): Promise<void> {
   await requireUser();
   getDb().update(schema.media).set({ alt: str(form, "alt", 300) }).where(eq(schema.media.id, id)).run();
