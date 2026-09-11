@@ -1,0 +1,10 @@
+**/node_modules
+**/.next
+apps/site/out
+data
+.git
+.beads
+.claude
+.codex
+.agents
+*.md

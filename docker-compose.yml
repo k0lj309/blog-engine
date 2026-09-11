@@ -1,0 +1,23 @@
+services:
+  admin:
+    build: .
+    restart: unless-stopped
+    # Not published beyond localhost — see the "Trust model" section in
+    # README.md before exposing this any wider.
+    ports:
+      - "127.0.0.1:3001:3001"
+    environment:
+      DATA_DIR: /app/data
+      COOKIE_SECURE: "true"
+      SETUP_TOKEN: ${SETUP_TOKEN:-}
+    volumes:
+      - ./data:/app/data
+
+  nginx:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./data:/data:ro
