@@ -18,6 +18,7 @@ import {
   Code,
   Code2,
   ImagePlus,
+  Workflow,
 } from "lucide-react";
 import type { Post } from "@/lib/db/schema";
 import { deletePost, renderPreview, savePost, type PreviewResult, type SaveState } from "@/app/(admin)/posts/actions";
@@ -43,6 +44,11 @@ const formatSnippets: Snippet[] = [
   { label: "Rule", text: "\n---\n", icon: Minus },
   { label: "Inline code", text: "`$SEL`", icon: Code },
   { label: "Code block", text: "\n```bash\n$SEL\n```\n", icon: Code2 },
+  {
+    label: "Pipeline",
+    text: '\n<Pipeline label="Flow">\n  <Step title="First" tool="tool">$SEL</Step>\n  <Step title="Second">What happens next.</Step>\n</Pipeline>\n',
+    icon: Workflow,
+  },
 ];
 
 const PREVIEW_DEBOUNCE_MS = 500;
