@@ -1,6 +1,11 @@
 {
   "name": "blog-engine",
   "private": true,
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/k0lj309/blog-engine.git"
+  },
   "workspaces": [
     "packages/*",
     "apps/*"

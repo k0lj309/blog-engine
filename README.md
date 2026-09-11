@@ -166,3 +166,7 @@ a nightly tarball to off-box storage).
 npm run build   # build apps/site then apps/admin
 npm run lint    # eslint, all workspaces
 ```
+
+## License
+
+[MIT](LICENSE)
