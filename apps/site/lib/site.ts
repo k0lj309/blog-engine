@@ -3,6 +3,10 @@ import { readContentJson } from "./content";
 export type Socials = {
   github?: string;
   mastodon?: string;
+  linkedin?: string;
+  x?: string;
+  bluesky?: string;
+  email?: string;
 };
 
 export type SiteSettings = {

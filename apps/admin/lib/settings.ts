@@ -18,7 +18,7 @@ export type SiteSettings = {
   locale: string;
   avatar: string;
   accent: { light: string; dark: string };
-  socials: { github?: string; mastodon?: string };
+  socials: { github?: string; mastodon?: string; linkedin?: string; x?: string; bluesky?: string; email?: string };
 };
 
 export const defaultSettings: SiteSettings = {

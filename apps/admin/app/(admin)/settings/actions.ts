@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth";
 import { saveSettings } from "@/lib/settings";
 import { MEDIA_NAME_RE } from "@/lib/media";
-import { list, str, url } from "@/lib/validate";
+import { email, list, str, url } from "@/lib/validate";
 
 export type SettingsState = { error?: string; saved?: number };
 
@@ -16,8 +16,15 @@ export async function updateSettings(_prev: SettingsState, form: FormData): Prom
   const siteUrl = url(str(form, "url", 300));
   const github = url(str(form, "github", 300));
   const mastodon = url(str(form, "mastodon", 300));
+  const linkedin = url(str(form, "linkedin", 300));
+  const x = url(str(form, "x", 300));
+  const bluesky = url(str(form, "bluesky", 300));
+  const contactEmail = email(str(form, "email", 300));
   if (!siteUrl) return { error: "Site URL must be a full http(s) URL." };
-  if (github === null || mastodon === null) return { error: "Social links must be http(s) URLs." };
+  if (github === null || mastodon === null || linkedin === null || x === null || bluesky === null) {
+    return { error: "Social links must be http(s) URLs." };
+  }
+  if (contactEmail === null) return { error: "Email must be a valid address." };
 
   const light = str(form, "accentLight", 7);
   const dark = str(form, "accentDark", 7);
@@ -44,7 +51,14 @@ export async function updateSettings(_prev: SettingsState, form: FormData): Prom
     locale,
     avatar: avatar ? `/media/${avatar}` : "",
     accent: { light, dark },
-    socials: { ...(github && { github }), ...(mastodon && { mastodon }) },
+    socials: {
+      ...(github && { github }),
+      ...(mastodon && { mastodon }),
+      ...(linkedin && { linkedin }),
+      ...(x && { x }),
+      ...(bluesky && { bluesky }),
+      ...(contactEmail && { email: contactEmail }),
+    },
   });
   revalidatePath("/settings");
   return { saved: Date.now() };
