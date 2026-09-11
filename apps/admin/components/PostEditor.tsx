@@ -1,26 +1,48 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState, useTransition } from "react";
+import type { ComponentType } from "react";
+import {
+  Bold,
+  Italic,
+  Strikethrough,
+  Heading1,
+  Heading2,
+  Heading3,
+  Link2,
+  Quote,
+  List,
+  ListOrdered,
+  Table,
+  Minus,
+  Code,
+  Code2,
+  ImagePlus,
+} from "lucide-react";
 import type { Post } from "@/lib/db/schema";
 import { deletePost, renderPreview, savePost, type PreviewResult, type SaveState } from "@/app/(admin)/posts/actions";
 import { uploadPastedImage } from "@/app/(admin)/media/actions";
 import { useFormSubmit } from "./useFormSubmit";
 import MarkdownEditor, { type MarkdownEditorHandle } from "./MarkdownEditor";
 
-const snippets: { label: string; text: string }[] = [
-  { label: "H2", text: "\n## $SEL\n" },
-  { label: "Bold", text: "**$SEL**" },
-  { label: "Link", text: "[$SEL](https://)" },
-  { label: "Code", text: "\n```bash\n$SEL\n```\n" },
-  { label: "Callout", text: '\n<Callout type="info" title="Note">\n$SEL\n</Callout>\n' },
-  { label: "FlagBox", text: '\n<FlagBox flag="flag{$SEL}" />\n' },
-  { label: "Technique", text: '<Technique id="T1059" name="$SEL" />' },
-  { label: "ThreatLevel", text: '<ThreatLevel level="high" />' },
-  { label: "Cmd", text: "<Cmd>$SEL</Cmd>" },
-  {
-    label: "Pipeline",
-    text: '\n<Pipeline label="Flow">\n  <Step title="First" tool="tool">$SEL</Step>\n  <Step title="Second">What happens next.</Step>\n</Pipeline>\n',
-  },
+type Snippet = { label: string; text: string; icon: ComponentType<{ size?: number }> };
+
+/** Plain markdown — no MDX components involved. */
+const formatSnippets: Snippet[] = [
+  { label: "H1", text: "\n# $SEL\n", icon: Heading1 },
+  { label: "H2", text: "\n## $SEL\n", icon: Heading2 },
+  { label: "H3", text: "\n### $SEL\n", icon: Heading3 },
+  { label: "Bold", text: "**$SEL**", icon: Bold },
+  { label: "Italic", text: "*$SEL*", icon: Italic },
+  { label: "Strike", text: "~~$SEL~~", icon: Strikethrough },
+  { label: "Link", text: "[$SEL](https://)", icon: Link2 },
+  { label: "Quote", text: "\n> $SEL\n", icon: Quote },
+  { label: "List", text: "\n- $SEL\n", icon: List },
+  { label: "Numbered", text: "\n1. $SEL\n", icon: ListOrdered },
+  { label: "Table", text: "\n| $SEL | Column |\n| --- | --- |\n| cell | cell |\n", icon: Table },
+  { label: "Rule", text: "\n---\n", icon: Minus },
+  { label: "Inline code", text: "`$SEL`", icon: Code },
+  { label: "Code block", text: "\n```bash\n$SEL\n```\n", icon: Code2 },
 ];
 
 const PREVIEW_DEBOUNCE_MS = 500;
@@ -110,13 +132,15 @@ export default function PostEditor({ post, media }: { post: Post; media: { filen
         <input name="description" defaultValue={post.description} maxLength={500} />
       </label>
 
-      <div className="row" style={{ gap: "0.35rem", marginBottom: "0.6rem" }}>
-        {snippets.map((s) => (
-          <button key={s.label} type="button" className="btn btn-sm" onClick={() => editor.current?.insert(s.text)}>
+      <div className="toolbar">
+        {formatSnippets.map((s) => (
+          <button key={s.label} type="button" className="btn btn-sm" title={s.label} onClick={() => editor.current?.insert(s.text)}>
+            <s.icon size={13} />
             {s.label}
           </button>
         ))}
-        <button type="button" className="btn btn-sm" onClick={() => setShowMedia((v) => !v)} aria-expanded={showMedia}>
+        <button type="button" className="btn btn-sm" title="Image" onClick={() => setShowMedia((v) => !v)} aria-expanded={showMedia}>
+          <ImagePlus size={13} />
           Image…
         </button>
       </div>
@@ -130,7 +154,7 @@ export default function PostEditor({ post, media }: { post: Post; media: { filen
               type="button"
               title={m.alt || m.filename}
               onClick={() => {
-                editor.current?.insert(`\n<PostImage src="/media/${m.filename}" alt="${(m.alt || "").replace(/"/g, "&quot;")}" />\n`);
+                editor.current?.insert(`\n<PostImage src="/media/${m.filename}" alt="${(m.alt || "").replace(/"/g, "&quot;")}" width="720" />\n`);
                 setShowMedia(false);
               }}
               style={{ padding: 0, border: "1px solid var(--border)", borderRadius: "4px", background: "none", cursor: "pointer" }}

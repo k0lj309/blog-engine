@@ -82,7 +82,7 @@ const MarkdownEditor = forwardRef<MarkdownEditorHandle, Props>(
                   editorView,
                   placeholder,
                   "filename" in result
-                    ? `\n<PostImage src="/media/${result.filename}" alt="" />\n`
+                    ? `\n<PostImage src="/media/${result.filename}" alt="" width="720" />\n`
                     : `<!-- image upload failed: ${result.error} -->`,
                 );
               });
