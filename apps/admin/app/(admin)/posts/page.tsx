@@ -34,7 +34,7 @@ export default async function PostsPage() {
       ) : (
         <table className="table">
           <thead>
-            <tr><th>Title</th><th>Category</th><th>Date</th><th>Status</th></tr>
+            <tr><th>Title</th><th>Category</th><th>Date</th><th>Status</th><th></th></tr>
           </thead>
           <tbody>
             {posts.map((p) => (
@@ -46,6 +46,9 @@ export default async function PostsPage() {
                 <td className="muted">{p.category}</td>
                 <td className="muted">{p.date || "—"}</td>
                 <td><span className={`badge badge-${p.status}`}>{p.status}</span></td>
+                <td>
+                  <a className="btn btn-sm" href={`/posts/${p.id}/export`} download={`${p.slug}.mdx`}>Export</a>
+                </td>
               </tr>
             ))}
           </tbody>
