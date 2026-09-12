@@ -24,13 +24,11 @@ export default async function PostsPage() {
     <main className="admin-main">
       <div className="row" style={{ justifyContent: "space-between", marginBottom: "1rem" }}>
         <h1 style={{ margin: 0 }}>Posts</h1>
-        <div className="row" style={{ gap: "1rem" }}>
-          <ImportPostForm />
-          <form action={createPost}>
-            <button className="btn btn-primary">New post</button>
-          </form>
-        </div>
+        <form action={createPost}>
+          <button className="btn btn-primary">New post</button>
+        </form>
       </div>
+      <ImportPostForm />
       {posts.length === 0 ? (
         <p className="muted">No posts yet.</p>
       ) : (

@@ -24,15 +24,25 @@ export default function SettingsForm({ settings, media }: { settings: SiteSettin
 
   return (
     <>
-    <div className="row" style={{ maxWidth: 760, alignItems: "center", marginBottom: "1.5rem" }}>
-      <a className="btn" href="/settings/export" download="profile.json">Export profile…</a>
-      <form onSubmit={onImportSubmit} style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
-        <input type="file" name="file" accept="application/json" required />
-        <button className="btn" disabled={importPending}>{importPending ? "Importing…" : "Import profile"}</button>
-      </form>
+    <div className="card" style={{ maxWidth: 760, marginBottom: "1.75rem" }}>
+      <h2 style={{ margin: "0 0 0.15rem" }}>Backup &amp; transfer</h2>
+      <p className="muted" style={{ margin: "0 0 1rem" }}>Move this profile to another install, or keep a copy before making changes.</p>
+      {importState.error && <p className="error" role="alert">{importState.error}</p>}
+      {!importState.error && importState.saved && <p className="notice">Profile imported. Publish to apply the changes to the live site.</p>}
+      <div className="row" style={{ alignItems: "flex-end" }}>
+        <div className="field" style={{ marginBottom: 0 }}>
+          <span>Export</span>
+          <a className="btn" href="/settings/export" download="profile.json">Download profile.json</a>
+        </div>
+        <form onSubmit={onImportSubmit} className="row" style={{ flex: "2 1 320px", alignItems: "flex-end", marginBottom: 0 }}>
+          <label className="field" style={{ flex: 1, marginBottom: 0 }}>
+            <span>Import</span>
+            <input type="file" name="file" accept="application/json" required />
+          </label>
+          <button className="btn" disabled={importPending}>{importPending ? "Importing…" : "Import profile.json"}</button>
+        </form>
+      </div>
     </div>
-    {importState.error && <p className="error" role="alert">{importState.error}</p>}
-    {!importState.error && importState.saved && <p className="notice">Profile imported. Publish to apply the changes to the live site.</p>}
 
     <form onSubmit={onSubmit} style={{ maxWidth: 760 }}>
       {state.error && <p className="error" role="alert">{state.error}</p>}
