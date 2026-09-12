@@ -196,6 +196,9 @@ async function runPublish(buildId: number, log: BuildLog) {
       CONTENT_DIR: paths.content,
       NEXT_PUBLIC_SITE_URL: settings.url,
     };
+    log.line("Generating favicon…");
+    await run(process.execPath, ["scripts/generate-icon.mjs"], paths.site, env, log);
+
     log.line(`Building site for ${settings.url}…`);
     const nextBin = createRequire(path.join(paths.site, "package.json")).resolve("next/dist/bin/next");
     await run(process.execPath, [nextBin, "build"], paths.site, env, log);

@@ -6,6 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "og": "node scripts/generate-og.mjs",
+    "icon": "node scripts/generate-icon.mjs",
     "start": "next start",
     "lint": "eslint"
   },
