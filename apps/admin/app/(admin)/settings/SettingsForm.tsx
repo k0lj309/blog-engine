@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import type { SiteSettings } from "@/lib/settings";
 import { useFormSubmit } from "@/components/useFormSubmit";
-import { updateSettings, type SettingsState } from "./actions";
+import { importSettings, updateSettings, type SettingsState } from "./actions";
 
 function Field({ label, name, value, ...rest }: { label: string; name: string; value: string } & React.InputHTMLAttributes<HTMLInputElement>) {
   return (
@@ -19,7 +19,21 @@ export default function SettingsForm({ settings, media }: { settings: SiteSettin
   const onSubmit = useFormSubmit(action);
   const avatar = settings.avatar.replace(/^\/media\//, "");
 
+  const [importState, importAction, importPending] = useActionState<SettingsState, FormData>(importSettings, {});
+  const onImportSubmit = useFormSubmit(importAction);
+
   return (
+    <>
+    <div className="row" style={{ maxWidth: 760, alignItems: "center", marginBottom: "1.5rem" }}>
+      <a className="btn" href="/settings/export" download="profile.json">Export profile…</a>
+      <form onSubmit={onImportSubmit} style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
+        <input type="file" name="file" accept="application/json" required />
+        <button className="btn" disabled={importPending}>{importPending ? "Importing…" : "Import profile"}</button>
+      </form>
+    </div>
+    {importState.error && <p className="error" role="alert">{importState.error}</p>}
+    {!importState.error && importState.saved && <p className="notice">Profile imported. Publish to apply the changes to the live site.</p>}
+
     <form onSubmit={onSubmit} style={{ maxWidth: 760 }}>
       {state.error && <p className="error" role="alert">{state.error}</p>}
       {!state.error && state.saved && <p className="notice">Saved. Publish to apply the changes to the live site.</p>}
@@ -73,5 +87,6 @@ export default function SettingsForm({ settings, media }: { settings: SiteSettin
 
       <button className="btn btn-primary" disabled={pending}>{pending ? "Saving…" : "Save settings"}</button>
     </form>
+    </>
   );
 }

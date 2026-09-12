@@ -3,6 +3,7 @@ import { desc } from "drizzle-orm";
 import { requireUser } from "@/lib/auth";
 import { getDb, schema } from "@/lib/db";
 import { createPost } from "./actions";
+import ImportPostForm from "./ImportPostForm";
 
 export default async function PostsPage() {
   await requireUser();
@@ -23,9 +24,12 @@ export default async function PostsPage() {
     <main className="admin-main">
       <div className="row" style={{ justifyContent: "space-between", marginBottom: "1rem" }}>
         <h1 style={{ margin: 0 }}>Posts</h1>
-        <form action={createPost}>
-          <button className="btn btn-primary">New post</button>
-        </form>
+        <div className="row" style={{ gap: "1rem" }}>
+          <ImportPostForm />
+          <form action={createPost}>
+            <button className="btn btn-primary">New post</button>
+          </form>
+        </div>
       </div>
       {posts.length === 0 ? (
         <p className="muted">No posts yet.</p>

@@ -64,7 +64,10 @@ export async function storeUpload(file: File): Promise<StoredMedia> {
     mime,
     size: output.info.size,
     width: output.info.width,
-    height: meta.pageHeight ?? output.info.height,
+    // For animated output, output.info.height is every frame stacked — the
+    // single-frame height is meta.pageHeight where sharp reports it, else
+    // just meta.height (pageHeight is undefined for at least some GIFs).
+    height: meta.pageHeight ?? meta.height ?? output.info.height,
   };
 }
 

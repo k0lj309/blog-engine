@@ -5,22 +5,16 @@ import { redirect } from "next/navigation";
 import { and, eq, ne } from "drizzle-orm";
 import { compileMDX } from "next-mdx-remote/rsc";
 import { mdxComponents, mdxOptions } from "@blog-engine/ui/mdx";
+import matter from "gray-matter";
 import { requireUser } from "@/lib/auth";
 import { getDb, schema } from "@/lib/db";
+import { storeUpload } from "@/lib/media";
+import { rewriteImageRefs, toDateString, toTags, uniqueSlug } from "@/lib/postImport";
 import { DATE_RE, SLUG_RE, list, slugify, str } from "@/lib/validate";
 
 export type SaveState = { error?: string; saved?: number };
 
 const MAX_BODY = 500_000;
-
-function uniqueSlug(base: string): string {
-  const db = getDb();
-  let slug = base || "untitled";
-  for (let i = 2; db.select({ id: schema.posts.id }).from(schema.posts).where(eq(schema.posts.slug, slug)).get(); i++) {
-    slug = `${base || "untitled"}-${i}`;
-  }
-  return slug;
-}
 
 export async function createPost(): Promise<void> {
   await requireUser();
@@ -73,6 +67,67 @@ export async function savePost(id: number, _prev: SaveState, form: FormData): Pr
 
   revalidatePath("/posts");
   return { saved: Date.now() };
+}
+
+export type ImportState = { error?: string; warning?: string };
+
+/**
+ * Uploads a finished .md/.mdx file (with frontmatter) plus any images it
+ * references, rewrites those references to the new /media/ paths, and lands
+ * the result as a draft for review — same trust level as a manual paste,
+ * since MDX bodies are compiled as code at publish time.
+ */
+export async function importPost(_prev: ImportState, form: FormData): Promise<ImportState> {
+  await requireUser();
+
+  const file = form.get("markdown");
+  if (!(file instanceof File) || file.size === 0) return { error: "Choose a .md or .mdx file to import." };
+  if (file.size > MAX_BODY) return { error: "That file is too large to be a post." };
+
+  const raw = await file.text();
+  let data: Record<string, unknown>;
+  let content: string;
+  try {
+    ({ data, content } = matter(raw));
+  } catch {
+    return { error: "Couldn't parse that file's frontmatter." };
+  }
+
+  const images = form.getAll("images").filter((f): f is File => f instanceof File && f.size > 0);
+  const uploads: { original: string; filename: string }[] = [];
+  const failed: string[] = [];
+  for (const image of images) {
+    try {
+      const stored = await storeUpload(image);
+      getDb().insert(schema.media).values({ ...stored, alt: "" }).run();
+      uploads.push({ original: image.name, filename: stored.filename });
+    } catch (err) {
+      failed.push(`${image.name}: ${err instanceof Error ? err.message : "upload failed"}`);
+    }
+  }
+
+  const title = String(data.title ?? file.name.replace(/\.mdx?$/, "")).slice(0, 300);
+  const requestedSlug = typeof data.slug === "string" ? data.slug : slugify(title);
+  const slug = uniqueSlug(SLUG_RE.test(requestedSlug) ? requestedSlug : slugify(title));
+  const body = rewriteImageRefs(content.trim(), uploads);
+
+  const { id } = getDb()
+    .insert(schema.posts)
+    .values({
+      slug,
+      title: title || "Untitled",
+      date: toDateString(data.date),
+      description: String(data.description ?? "").slice(0, 500),
+      tags: toTags(data.tags).slice(0, 30),
+      category: String(data.category ?? "misc").slice(0, 60),
+      body,
+      status: "draft",
+    })
+    .returning({ id: schema.posts.id })
+    .get();
+
+  revalidatePath("/posts");
+  redirect(`/posts/${id}${failed.length ? `?importWarning=${encodeURIComponent(failed.join(" "))}` : ""}`);
 }
 
 export async function deletePost(id: number): Promise<void> {

@@ -14,7 +14,13 @@ import CodeBlock from "@blog-engine/ui/CodeBlock";
  */
 export const previewClientComponents = [CodeBlock, Image];
 
-export default async function EditPostPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function EditPostPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ importWarning?: string }>;
+}) {
   await requireUser();
   const id = Number((await params).id);
   if (!Number.isInteger(id)) notFound();
@@ -27,9 +33,15 @@ export default async function EditPostPage({ params }: { params: Promise<{ id: s
     .from(schema.media)
     .orderBy(desc(schema.media.id))
     .all();
+  const { importWarning } = await searchParams;
 
   return (
     <main className="admin-main" style={{ maxWidth: "none" }}>
+      {importWarning && (
+        <p className="error" role="alert">
+          Imported, but some images failed to upload: {importWarning}
+        </p>
+      )}
       <PostEditor post={post} media={media} />
     </main>
   );

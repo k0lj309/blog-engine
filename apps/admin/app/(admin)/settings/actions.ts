@@ -2,11 +2,12 @@
 
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth";
-import { saveSettings } from "@/lib/settings";
+import { parseImportedSettings, saveSettings } from "@/lib/settings";
 import { MEDIA_NAME_RE } from "@/lib/media";
 import { email, list, str, url } from "@/lib/validate";
 
 export type SettingsState = { error?: string; saved?: number };
+const MAX_IMPORT_BYTES = 100_000;
 
 const HEX_RE = /^#[0-9a-f]{6}$/i;
 
@@ -60,6 +61,28 @@ export async function updateSettings(_prev: SettingsState, form: FormData): Prom
       ...(contactEmail && { email: contactEmail }),
     },
   });
+  revalidatePath("/settings");
+  return { saved: Date.now() };
+}
+
+export async function importSettings(_prev: SettingsState, form: FormData): Promise<SettingsState> {
+  await requireUser();
+
+  const file = form.get("file");
+  if (!(file instanceof File) || file.size === 0) return { error: "Choose a profile.json file to import." };
+  if (file.size > MAX_IMPORT_BYTES) return { error: "That file is too large to be a profile export." };
+
+  let data: unknown;
+  try {
+    data = JSON.parse(await file.text());
+  } catch {
+    return { error: "That file isn't valid JSON." };
+  }
+
+  const result = parseImportedSettings(data);
+  if ("error" in result) return { error: result.error };
+
+  saveSettings(result.settings);
   revalidatePath("/settings");
   return { saved: Date.now() };
 }
