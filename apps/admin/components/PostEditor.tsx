@@ -90,7 +90,22 @@ export default function PostEditor({ post, media }: { post: Post; media: { filen
           {!state.error && state.saved && !dirty && <span className="notice" style={{ margin: 0 }}>Saved</span>}
           {dirty && <span className="muted">Unsaved changes</span>}
           <button type="submit" className="btn btn-primary" disabled={saving}>{saving ? "Saving…" : "Save"}</button>
-          <a className="btn" href={`/posts/${post.id}/export`} download={`${post.slug}.mdx`}>Export</a>
+          <a
+            className="btn"
+            href={`/posts/${post.id}/export`}
+            download={`${post.slug}.mdx`}
+            aria-disabled={dirty}
+            title={dirty ? "Save your changes before exporting" : undefined}
+            onClick={(e) => {
+              if (dirty) {
+                e.preventDefault();
+                alert("Save your changes before exporting — Export downloads the last saved version.");
+              }
+            }}
+            style={dirty ? { opacity: 0.5, pointerEvents: "auto", cursor: "not-allowed" } : undefined}
+          >
+            Export
+          </a>
           <button
             type="button"
             className="btn btn-danger"
