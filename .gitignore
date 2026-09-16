@@ -24,6 +24,11 @@ next-env.d.ts
 # Claude Code local state
 .claude/settings.local.json
 
+# AI agent skills (project-scoped, installed via the `skills` CLI)
+.claude/skills/
+.agents/skills/
+skills-lock.json
+
 # Beads / Dolt files (added by bd init)
 .dolt/
 *.db
