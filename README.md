@@ -76,6 +76,10 @@ npm run dev        # apps/site  → http://localhost:3000
 npm run dev:admin  # apps/admin → http://localhost:3001
 ```
 
+`npm run dev` renders the demo content in `apps/site/content` (a sample
+profile, projects, and one post). In production that folder isn't used:
+publish exports your posts and settings from the admin's database instead.
+
 `apps/admin` reads/writes `./data` by default (`DATA_DIR`, see
 `apps/admin/lib/paths.ts`): `blog.db` (SQLite), `media/`, and the `content/`,
 `builds/`, `current` written by publish. First run: open `/setup` — the admin

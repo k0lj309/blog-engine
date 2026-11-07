@@ -1,0 +1,77 @@
+---
+title: "Hello, World"
+date: "2026-11-07"
+description: "A demo post showing what blog-engine renders out of the box: Markdown, code blocks, callouts, and the built-in MDX components."
+category: "misc"
+tags: ["demo", "markdown", "mdx"]
+---
+
+> This is demo content that ships with blog-engine. Delete it, or keep it around as a reference for the components below.
+
+---
+
+## Markdown
+
+Normal Markdown works everywhere: **bold**, *italic*, `inline code`, [links](https://example.com), and lists.
+
+- Write in the admin's editor with a live preview
+- Paste an image straight into the post body
+- Hit **Publish** to rebuild and swap in the static site
+
+---
+
+## Code Blocks
+
+Fenced code blocks get syntax highlighting and a copy button:
+
+```ts
+export function greet(name: string): string {
+  return `hello, ${name}`;
+}
+```
+
+```bash
+docker compose up -d --build
+```
+
+For terminal one-liners there's also `<Cmd>`:
+
+<Cmd>$ npm run dev</Cmd>
+
+---
+
+## Callouts
+
+<Callout type="info" title="Info">
+General context the reader should know.
+</Callout>
+
+<Callout type="tip" title="Tip">
+A hint or quick win.
+</Callout>
+
+<Callout type="warning" title="Heads up">
+Something that bites if you skip it.
+</Callout>
+
+<Callout type="danger" title="Don't do this">
+A destructive or plainly wrong action.
+</Callout>
+
+---
+
+## Security Write-up Components
+
+blog-engine grew up as a CTI/CTF blog, so a few components are tailored to that:
+
+<Technique id="T1059" name="Command and Scripting Interpreter" />
+
+<ThreatLevel level="medium" />
+
+<FlagBox flag="FLAG{hello_world}" />
+
+---
+
+## What's Next
+
+See `_template.mdx` in this folder for every component and the full frontmatter reference. Files starting with `_` never show up on the site.

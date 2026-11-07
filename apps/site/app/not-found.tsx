@@ -1,5 +1,4 @@
 import Link from "next/link";
-import Image from "next/image";
 import NotFoundRedirect from "@/components/NotFoundRedirect";
 
 export default function NotFound() {
@@ -12,24 +11,6 @@ export default function NotFound() {
         textAlign: "center",
       }}
     >
-      <div
-        style={{
-          margin: "0 auto 2rem",
-          maxWidth: "340px",
-          borderRadius: "8px",
-          overflow: "hidden",
-          border: "1px solid var(--border-accent)",
-        }}
-      >
-        <Image
-          src="/images/posts/gifs/men-in-black-mib.gif"
-          alt="MIB memory wipe"
-          width={340}
-          height={200}
-          style={{ width: "100%", height: "auto", display: "block" }}
-        />
-      </div>
-
       <h1
         style={{
           fontSize: "clamp(2.5rem, 8vw, 4rem)",

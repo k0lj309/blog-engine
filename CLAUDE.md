@@ -60,18 +60,20 @@ This protocol applies when ending a Beads implementation workflow. It is subordi
 
 ## Build & Test
 
-_Add your build and test commands here_
-
 ```bash
-# Example:
-# npm install
-# npm test
+npm install
+npm run dev        # apps/site  -> http://localhost:3000 (demo content)
+npm run dev:admin  # apps/admin -> http://localhost:3001
+npm run lint       # eslint, all workspaces
+npm run build      # build apps/site, then apps/admin
 ```
+
+There is no test suite yet; lint + build are the quality gates.
 
 ## Architecture Overview
 
-_Add a brief overview of your project architecture_
-
-## Conventions & Patterns
-
-_Add your project-specific conventions here_
+npm-workspaces monorepo. `apps/site` is a Next.js static export (the public
+blog); `apps/admin` is the private CMS (SQLite via drizzle, media uploads,
+publish = export DB -> build `apps/site` -> atomic symlink swap under
+`data/`); `packages/ui` holds the shared MDX components and theme. See
+README.md for deployment and the trust model.

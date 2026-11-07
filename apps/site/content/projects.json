@@ -1,23 +1,16 @@
 [
   {
-    "name": "vigil-cti",
-    "desc": "CTI case management system. Tracks campaigns and IOCs end-to-end — from collection to finished report.",
-    "tags": ["python", "cti", "automation"],
+    "name": "blog-engine",
+    "desc": "Self-hosted blog engine: a static public site plus a private Markdown/MDX CMS with one-click publish.",
+    "tags": ["nextjs", "mdx", "self-hosted"],
+    "status": "Live",
+    "github": "https://github.com/k0lj309/blog-engine"
+  },
+  {
+    "name": "example-project",
+    "desc": "A placeholder project entry. Manage projects from the admin's Projects page.",
+    "tags": ["demo"],
     "status": "WIP",
     "private": true
-  },
-  {
-    "name": "n8n-workflow-backup-via-github",
-    "desc": "Backs up all n8n workflows to GitHub automatically. Organized into folders by tag; GitHub handles the version history.",
-    "tags": ["n8n", "automation", "github"],
-    "status": "Live",
-    "github": "https://github.com/k0lj309/n8n-workflow-backup-via-github"
-  },
-  {
-    "name": "n8n-discord-bot",
-    "desc": "A Discord slash-command bot built entirely in n8n. New commands = new subworkflow + lookup entry. No custom code.",
-    "tags": ["n8n", "discord", "automation"],
-    "status": "Live",
-    "github": "https://github.com/k0lj309/n8n-discord-bot"
   }
 ]
