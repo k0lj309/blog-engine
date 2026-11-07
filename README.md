@@ -1,15 +1,17 @@
 # blog-engine
 
+[![CI](https://github.com/k0lj309/blog-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/k0lj309/blog-engine/actions/workflows/ci.yml)
+
 **Your blog. Your server. Your Markdown.**
 
 A small, self-hosted blog engine: a fast static public site paired with a
 proper CMS to write it in — Markdown/MDX with live preview, drag-and-drop
-(and now paste-to-upload) images, and a one-click publish that builds and
+or paste-to-upload images, and a one-click publish that builds and
 ships the whole site atomically. No SaaS, no vendor lock-in, no monthly bill
 for your own words.
 
 <p align="center">
-  <img src="docs/screenshots/site-home.png" alt="The public blog homepage in dark mode: avatar, bio, recent posts list, and a projects section" width="720">
+  <img src="docs/screenshots/site-home.png" alt="The public blog homepage in dark mode, with demo content: avatar, bio, recent posts list, and a projects section" width="720">
 </p>
 
 ## Why this exists
@@ -56,7 +58,7 @@ not just to look at.
 <p align="center"><em>Paste an image into the editor — it uploads itself and shows up in the preview, no dialogs.</em></p>
 
 <p align="center">
-  <img src="docs/screenshots/site-post.png" alt="A published blog post rendered on the public site, with a table of contents sidebar and tags" width="720">
+  <img src="docs/screenshots/site-post.png" alt="A published blog post rendered on the public site, with author byline, tags, and a table of contents" width="720">
 </p>
 
 ## How it's built
@@ -69,6 +71,8 @@ not just to look at.
 - **packages/ui** — MDX rendering, theme, and other bits shared by both apps.
 
 ## Local development
+
+Requires Node.js 22+ and npm (Docker for deployment).
 
 ```bash
 npm install

@@ -8,7 +8,7 @@
   "keywords": ["blog", "self-hosted", "markdown"],
   "url": "https://example.com",
   "locale": "en_US",
-  "avatar": "",
+  "avatar": "/images/avatar.png",
   "accent": { "light": "#dc2626", "dark": "#fb4934" },
   "socials": {
     "github": "https://github.com/k0lj309/blog-engine"
