@@ -2,7 +2,7 @@
 # process (see apps/admin/lib/publish.ts), so this image needs the whole
 # workspace installed, not just apps/admin — apps/site is built on demand
 # on every publish, never at image build time.
-FROM node:22-bookworm-slim AS base
+FROM node:25-bookworm-slim AS base
 WORKDIR /app
 
 # better-sqlite3 and @node-rs/argon2 fall back to a source build when no
